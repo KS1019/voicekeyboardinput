@@ -74,8 +74,12 @@ final class VoiceInputLaunchModel {
 
     var status = VoiceInputLaunchStatus.idle
 
-    init(sessionController: any DictationSessionControlling = AppBackgroundDictationSessionController()) {
-        self.sessionController = sessionController
+    let live = LiveDictation(preferences: .standard)
+
+    init(sessionController: (any DictationSessionControlling)? = nil) {
+        self.sessionController = sessionController ?? AppBackgroundDictationSessionController(
+            microphoneActivator: AppMicrophoneActivator(live: live)
+        )
     }
 
     func handleOpenURL(_ url: URL) {
@@ -1760,7 +1764,10 @@ final class AppMicrophoneActivator: MicrophoneActivating, StoppableSessionAwareM
     private var stopRequestedRequests: Set<RequestKey> = []
     private var permissionGates: [RequestKey: AppPermissionRequestGate<Bool>] = [:]
 
+    private let live: LiveDictation
+
     init(
+        live: LiveDictation = LiveDictation(),
         transcriptStoreProvider: @escaping @Sendable () -> SharedDictationTranscriptStore? = {
             SharedDictationTranscriptStore.appGroupStore()
         },
@@ -1768,6 +1775,7 @@ final class AppMicrophoneActivator: MicrophoneActivating, StoppableSessionAwareM
             SharedDictationSessionStore.appGroupStore()
         }
     ) {
+        self.live = live
         self.transcriptStoreProvider = transcriptStoreProvider
         self.sessionStoreProvider = sessionStoreProvider
     }
@@ -1804,7 +1812,9 @@ final class AppMicrophoneActivator: MicrophoneActivating, StoppableSessionAwareM
             return .failed("Voice input is already active.")
         }
 
-        let run = AppSpeechDictationRun(locale: Locale.current)
+        live.reset()
+        let run = AppSpeechDictationRun(locale: live.language.locale)
+        run.live = live
         activeRun = ActiveRunLease(
             sessionID: sessionID,
             commandToken: commandToken,
@@ -1812,7 +1822,9 @@ final class AppMicrophoneActivator: MicrophoneActivating, StoppableSessionAwareM
         )
 
         do {
-            let transcriptText = try await run.start()
+            let raw = try await run.start()
+            let transcriptText = await live.finish(raw)
+            try Task.checkCancellation()
             retainRunUntilAudioOwnershipRelease(run)
             guard let transcript = SharedDictationTranscript(
                 sessionID: sessionID,
@@ -1840,6 +1852,7 @@ final class AppMicrophoneActivator: MicrophoneActivating, StoppableSessionAwareM
             }
             return .transcriptShared(transcript.text)
         } catch {
+            live.reset()
             retainRunUntilAudioOwnershipRelease(run)
             return .failed(error.localizedDescription)
         }

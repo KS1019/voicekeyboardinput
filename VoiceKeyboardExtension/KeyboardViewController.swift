@@ -729,7 +729,9 @@ public class KeyboardViewController: UIInputViewController {
                 await self.stopSharedDictationSession(epoch: epoch)
             }
         case .start:
-            if speechCaptureCoordinator.directRecognitionIsReady(hasFullAccess: hasFullAccess) {
+            let useApp = UserDefaults(suiteName: SharedDictationTranscriptStore.appGroupIdentifier)?
+                .bool(forKey: "keyboardUsesAppDictation") == true
+            if !useApp, speechCaptureCoordinator.directRecognitionIsReady(hasFullAccess: hasFullAccess) {
                 startDirectKeyboardRecognition()
             } else {
                 beginSharedMicrophoneDecision(epoch: lifecycleEpoch)

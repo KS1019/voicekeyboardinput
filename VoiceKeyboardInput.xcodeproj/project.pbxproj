@@ -16,6 +16,7 @@
 		1AE3E573E9BFEF72FD5B30BB /* VoiceKeyboardPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = DB43C5971A85B4C594676C15 /* VoiceKeyboardPresentation */; };
 		1AF5EC95B841D8AAD2C60E39 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 711AA4AFBC4B2CDBD62F17DA /* KeyboardViewController.swift */; };
 		1EAEDECF46F339B06204F4C1 /* VoiceKeyboardModels in Frameworks */ = {isa = PBXBuildFile; productRef = 97A49A68D0E59F4A40298C00 /* VoiceKeyboardModels */; };
+		1FEF638B8790D2FD9EB98003 /* LiveDictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 028725E0B5AECD8DC6C2118C /* LiveDictation.swift */; };
 		26E6373E16DCBF281B7341FF /* DictationCapture.html in Resources */ = {isa = PBXBuildFile; fileRef = BFDD48D8B1600461D50BBBFB /* DictationCapture.html */; };
 		27888B8BD009D6FF9B49B14B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F0CAEE83AFDA5390DAD28016 /* Assets.xcassets */; };
 		293F65B032DCF0891626B63E /* KeyboardSpeechCaptureCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 511A94BF8DEED82E5D264C13 /* KeyboardSpeechCaptureCoordinator.swift */; };
@@ -117,6 +118,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		028725E0B5AECD8DC6C2118C /* LiveDictation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDictation.swift; sourceTree = "<group>"; };
 		0F7CE752848E5525855DFC84 /* KeyboardSpeechCaptureCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardSpeechCaptureCoordinatorTests.swift; sourceTree = "<group>"; };
 		13B1E8AEE5DB2E2137419C47 /* AudioSessionRouting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSessionRouting.swift; sourceTree = "<group>"; };
 		17D48775A48661B33BF8DE20 /* KeyboardFileSpeechRecognition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardFileSpeechRecognition.swift; sourceTree = "<group>"; };
@@ -318,6 +320,7 @@
 				13B1E8AEE5DB2E2137419C47 /* AudioSessionRouting.swift */,
 				F1EB4E021CA9301314BBC924 /* ContentView.swift */,
 				202396909E03B9F6D7F9B97C /* Info.plist */,
+				028725E0B5AECD8DC6C2118C /* LiveDictation.swift */,
 				9F1FC0A0FC397B98AAECC587 /* OnboardingIllustration.swift */,
 				ED317320ECA4BD0D64211DA1 /* OnboardingPermissionModel.swift */,
 				DD6981CA7E7609A099378F30 /* OnboardingView.swift */,
@@ -556,6 +559,7 @@
 				65E325261794A0940527C7C4 /* ContentView.swift in Sources */,
 				9AC4A79D18DDD2DCB54A2301 /* KeyboardRootView.swift in Sources */,
 				4449B055026C6E74E16F12D6 /* KeyboardRootViewPreview.swift in Sources */,
+				1FEF638B8790D2FD9EB98003 /* LiveDictation.swift in Sources */,
 				D3ABE0B1B9C43C27BAB29563 /* OnboardingIllustration.swift in Sources */,
 				532C570BC0820C10A82B463A /* OnboardingPermissionModel.swift in Sources */,
 				AFDB19B84215FFBF72CD0F65 /* OnboardingView.swift in Sources */,

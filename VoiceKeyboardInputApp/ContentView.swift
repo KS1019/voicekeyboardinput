@@ -3,6 +3,7 @@ import UIKit
 import VoiceKeyboardCommandPipeline
 import VoiceKeyboardModels
 import VoiceKeyboardPresentation
+import VoiceKeyboardSharedStorage
 
 private actor LiteralTranscriptPreviewWorker {
     func preview(
@@ -21,6 +22,8 @@ private actor LiteralTranscriptPreviewWorker {
 }
 
 struct ContentView: View {
+    @AppStorage("keyboardUsesAppDictation", store: UserDefaults(suiteName: SharedDictationTranscriptStore.appGroupIdentifier))
+    private var keyboardUsesAppDictation = false
     @State private var sampleTranscript = "comma newline"
     @State private var commandPreview = CommandPreviewPresentationSnapshot.empty
     @State private var keyboardQAText = ""
@@ -144,6 +147,35 @@ struct ContentView: View {
                             .font(.body)
                             .foregroundStyle(.secondary)
                     }
+                }
+
+                @Bindable var live = voiceInputLaunchModel.live
+                if voiceInputLaunchModel.status.isStoppable {
+                    if !live.text.isEmpty {
+                        HStack {
+                            Text(live.detected == .automatic ? "Listening…" : live.detected.rawValue)
+                            Spacer()
+                            if live.correcting { ProgressView().controlSize(.small) }
+                            Text(live.unavailable ? "Original text" : live.corrected ? "Proofread" : "Live")
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        Text(String(live.text.suffix(500)))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityIdentifier("voiceInput.liveTranscript")
+                    }
+                } else {
+                    Picker("Recognition language", selection: $live.language) {
+                        ForEach(LiveDictation.Language.allCases, id: \.self) { language in
+                            Text(language.rawValue).tag(language)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    Toggle("On-device proofreading", isOn: $live.correctionEnabled)
+                    Toggle("Use app dictation for keyboard Speak", isOn: $keyboardUsesAppDictation)
+                    Text("Auto starts with your device language and adapts to Japanese or English after each phrase. Proofreading requires Apple Intelligence.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
 
                 VoiceSignalView(tint: statusTint, isActive: voiceInputLaunchModel.status.isActive)

@@ -7,6 +7,51 @@ typealias SharedDictationSessionStore = VoiceKeyboardInput.SharedDictationSessio
 
 @MainActor
 final class VoiceInputLaunchModelTests: XCTestCase {
+    func testLiveLanguageAndCumulativePreview() async throws {
+        let live = LiveDictation()
+        live.correctionEnabled = false
+        let run = AppSpeechDictationRun.testContinuousRun()
+        run.live = live
+        let result = Task { try await run.testWaitForCompletion() }
+        await run.testWaitUntilCompletionReady()
+        run.testReceiveRecognition("Today we are going", isFinal: false)
+        XCTAssertEqual(live.detected, .english)
+        run.testReceiveRecognition("Today we are walking", isFinal: true)
+        run.testAppendSilentAudio()
+        run.testReceiveRecognition("outside", isFinal: false)
+        XCTAssertEqual(live.text, "Today we are walking outside")
+        run.finishForUserStop()
+        run.testReceiveRecognition("outside.", isFinal: true)
+        let raw = try await result.value
+        XCTAssertEqual(live.text, raw)
+        XCTAssertEqual(LiveDictation.identify("明日は公園に散歩に行きます。"), .japanese)
+        XCTAssertEqual(LiveDictation.identify("123"), .automatic)
+    }
+
+    func testProgressiveCorrectionRetainsTailAndRejectsRevisedPrefix() async throws {
+        let live = LiveDictation { $0 == "hello world" ? "Hello world." : $0 }
+        live.update("hello world")
+        for _ in 0..<40 where !live.corrected { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertEqual(live.text, "Hello world.")
+        live.update("hello world again")
+        XCTAssertEqual(live.text, "hello world again")
+        live.update("hello world.")
+        XCTAssertEqual(live.text, "hello world.")
+        live.update("different ending")
+        XCTAssertEqual(live.text, "different ending")
+        live.reset()
+        XCTAssertTrue(live.text.isEmpty)
+    }
+
+    func testProofreadingProtectsDigitsCommandsAndFallback() async {
+        XCTAssertFalse(LiveDictation.accepts("Buy 40 apples", for: "Buy 10 apples"))
+        XCTAssertFalse(LiveDictation.accepts("delete word", for: "delete word."))
+        XCTAssertFalse(LiveDictation.accepts("A new unrelated sentence", for: "Hello world"))
+        let live = LiveDictation { _ in throw CancellationError() }
+        let result = await live.finish("Please bring the apples")
+        XCTAssertEqual(result, "Please bring the apples")
+    }
+
     func testAudioNotificationPosterDoesNotWaitForMainThread() {
         let name = Notification.Name("VoiceKeyboardTests.audioRouteChanged")
         let token = AppAudioNotifications.observe(name, object: nil) { _ in }

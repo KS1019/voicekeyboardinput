@@ -407,7 +407,8 @@ final class AppSpeechDictationRun {
         }
     }
 
-    private let locale: Locale
+    weak var live: LiveDictation?
+    private var locale: Locale
     private let maximumDuration: TimeInterval?
     private let engine = AVAudioEngine()
     private var request: SFSpeechAudioBufferRecognitionRequest?
@@ -703,12 +704,23 @@ final class AppSpeechDictationRun {
         guard !didFinish else { return }
         if isFinal { latestTranscript = transcript ?? "" }
         else if let transcript, !transcript.isEmpty { latestTranscript = transcript }
+        let currentTranscript = joinedTranscript
+        live?.update(currentTranscript)
         if isFinal {
+            if let live, live.language == .automatic, !stopRequested {
+                let guess = LiveDictation.identify(latestTranscript)
+                if guess != .automatic, guess.locale.language.languageCode != locale.language.languageCode,
+                   let next = SFSpeechRecognizer(locale: guess.locale),
+                   next.isAvailable, next.supportsOnDeviceRecognition {
+                    recognizer = next
+                    locale = guess.locale
+                }
+            }
             guard maximumDuration == nil else {
                 finishWithLatestTranscript()
                 return
             }
-            let combined = joinedTranscript
+            let combined = currentTranscript
             guard combined.isEmpty || VoiceKeyboardTextLimits.isValid(combined) else {
                 complete(.failure(AppSpeechDictationError.transcriptTooLong))
                 return
