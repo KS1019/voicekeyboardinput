@@ -44,6 +44,8 @@ final class VoiceInputLaunchModelTests: XCTestCase {
     }
 
     func testProofreadingProtectsDigitsCommandsAndFallback() async {
+        XCTAssertFalse(LiveDictation.accepts("Set it to 15", for: "Set it to 1.5"))
+        XCTAssertFalse(LiveDictation.accepts("Set it to 10", for: "Set it to -10"))
         XCTAssertFalse(LiveDictation.accepts("Buy 40 apples", for: "Buy 10 apples"))
         XCTAssertFalse(LiveDictation.accepts("delete word", for: "delete word."))
         XCTAssertFalse(LiveDictation.accepts("A new unrelated sentence", for: "Hello world"))

@@ -71,17 +71,21 @@ final class LiveDictation {
         return .automatic
     }
 
-    func reset() {
+    private func cancelCorrection() {
         revision = UUID()
         task?.cancel()
         task = nil
+        correcting = false
+    }
+
+    func reset() {
+        cancelCorrection()
         raw = ""
         provisional = nil
         processed = ""
         polished = ""
         text = ""
         detected = .automatic
-        correcting = false
         corrected = false
         unavailable = false
     }
@@ -93,6 +97,7 @@ final class LiveDictation {
         let guess = Self.identify(input)
         if guess != .automatic { detected = guess }
         if !input.hasPrefix(processed) {
+            cancelCorrection()
             processed = ""
             polished = ""
         }
@@ -167,9 +172,13 @@ final class LiveDictation {
         }
     }
 
+    private static func numericTokens(_ value: String) -> [String] {
+        value.matches(of: #/[+＋−ー﹣－-]?\p{N}+(?:[.,，．:/／：\-]\p{N}+)*[%％]?/#).map { String($0.output) }
+    }
+
     static func accepts(_ proposal: String, for input: String) -> Bool {
         guard !proposal.isEmpty, proposal.count <= 360,
-              proposal.filter(\.isNumber) == input.filter(\.isNumber),
+              numericTokens(proposal) == numericTokens(input),
               !proposal.contains(where: \.isNewline),
               !LiteralTranscriptCommandPipeline(locale: VoiceKeyboardLocale(identifier: "en_US"))
                 .mayContainStreamingCommand(proposal),
