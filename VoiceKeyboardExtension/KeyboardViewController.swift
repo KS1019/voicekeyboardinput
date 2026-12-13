@@ -849,7 +849,6 @@ public class KeyboardViewController: UIInputViewController {
             var isDraining = false
             var hadRecognitionGap = false
             var usesPlainText = false
-            var hasProofreadPrefix = false
             var detectedLanguage = LiveDictation.Language.automatic
             let pipeline = VoiceInputPipeline(locale: locale)
             for await event in events {
@@ -857,15 +856,15 @@ public class KeyboardViewController: UIInputViewController {
                       self.recognitionGeneration == currentRecognitionGeneration,
                       self.isRecognitionActive else { return }
 
-                @MainActor func commitTranscript(interpretCommands: Bool = true) -> Bool {
+                @MainActor func commitTranscript(interpretCommands: Bool = true, corrected: String? = nil) -> Bool {
                     guard transcript != committedPrefix else { return true }
                     // Limit planner input without weakening the full host-context insertion fence.
                     let (snapshot, actions) = KeyboardSpeechCaptureCoordinator.insertionResult(
-                        transcript,
+                        corrected ?? transcript,
                         context: self.textDocumentProxy.documentContextBeforeInput.map { String($0.suffix(4096)) },
                         locale: locale,
                         omittingLiteralPrefix: committedPrefix,
-                        interpretCommands: interpretCommands && !hadRecognitionGap && !usesPlainText && !hasProofreadPrefix
+                        interpretCommands: interpretCommands && corrected == nil && !hadRecognitionGap && !usesPlainText
                     )
                     guard snapshot.microphoneTone != .critical else {
                         self.cancelDirectRecognition()
@@ -928,38 +927,40 @@ public class KeyboardViewController: UIInputViewController {
                     guard !original.isEmpty else { continue }
                     let language = LiveDictation.identify(original)
                     if language != .automatic { detectedLanguage = language }
-                    var segment = original
-                    if live.canProofread, !pipeline.mayContainStreamingCommand(original),
-                       transcript == committedPrefix, !hadRecognitionGap, !usesPlainText {
-                        preview(original, status: language == .automatic ? "Proofreading…" : "Proofreading · " + language.rawValue)
-                        let proposal = await live.finish(original, timeout: .milliseconds(2500))
-                        guard !Task.isCancelled, self.isCurrentInteraction(epoch),
-                              self.recognitionGeneration == currentRecognitionGeneration,
-                              self.isRecognitionActive else { return }
-                        if !pipeline.mayContainStreamingCommand(transcript + " " + proposal) {
-                            // A revised prefix must never change how later command words are interpreted.
-                            hasProofreadPrefix = hasProofreadPrefix || proposal != original
-                            segment = proposal
-                        }
-                    }
                     let joinsJapanese = (language == .japanese || live.language.locale.language.languageCode?.identifier == "ja")
-                        && transcript.last?.isASCII == false && segment.first?.isASCII == false
+                        && transcript.last?.isASCII == false && original.first?.isASCII == false
                     let separator = transcript.isEmpty || joinsJapanese ? "" : " "
-                    if !VoiceKeyboardTextLimits.isValid(transcript + separator + segment) {
+                    if !VoiceKeyboardTextLimits.isValid(transcript + separator + original) {
                         guard commitTranscript(interpretCommands: false) else { return }
                         usesPlainText = true
                         transcript = String(transcript.suffix(1))
                         committedPrefix = transcript
                     }
-                    transcript += separator + segment
+                    transcript += separator + original
                     guard VoiceKeyboardTextLimits.isValid(transcript) else {
                         self.cancelDirectRecognition()
                         self.keyboardRootView.render(speechCapture: .keyboardSpeechCapture(
                             .recognitionFailed(.recognitionFailed("Voice input is too long."))), announce: true)
                         return
                     }
-                    if usesPlainText || hadRecognitionGap || hasProofreadPrefix || !pipeline.mayContainStreamingCommand(transcript) {
-                        guard commitTranscript() else { return }
+                    if usesPlainText || hadRecognitionGap {
+                        guard commitTranscript(interpretCommands: false) else { return }
+                    } else if !pipeline.mayContainStreamingCommand(transcript) {
+                        // Keep command parsing on the original speech, even after inserting a correction.
+                        var corrected: String?
+                        if transcript == committedPrefix + separator + original, live.canProofread {
+                            preview(original, status: language == .automatic ? "Proofreading…" : "Proofreading · " + language.rawValue)
+                            let proposal = await live.finish(original, timeout: .milliseconds(2500))
+                            guard !Task.isCancelled, self.isCurrentInteraction(epoch),
+                                  self.recognitionGeneration == currentRecognitionGeneration,
+                                  self.isRecognitionActive else { return }
+                            let candidate = committedPrefix + separator + proposal
+                            if proposal != original, VoiceKeyboardTextLimits.isValid(candidate),
+                               !pipeline.mayContainStreamingCommand(candidate) {
+                                corrected = candidate
+                            }
+                        }
+                        guard commitTranscript(corrected: corrected) else { return }
                     }
                     renderProgress()
                 case .recognitionGap:
