@@ -8,7 +8,7 @@ typealias SharedDictationSessionStore = VoiceKeyboardInput.SharedDictationSessio
 @MainActor
 final class VoiceInputLaunchModelTests: XCTestCase {
     func testLiveLanguageAndCumulativePreview() async throws {
-        let live = LiveDictation()
+        let live = VoiceKeyboardInput.LiveDictation()
         live.correctionEnabled = false
         let run = AppSpeechDictationRun.testContinuousRun()
         run.live = live
@@ -24,12 +24,12 @@ final class VoiceInputLaunchModelTests: XCTestCase {
         run.testReceiveRecognition("outside.", isFinal: true)
         let raw = try await result.value
         XCTAssertEqual(live.text, raw)
-        XCTAssertEqual(LiveDictation.identify("明日は公園に散歩に行きます。"), .japanese)
-        XCTAssertEqual(LiveDictation.identify("123"), .automatic)
+        XCTAssertEqual(VoiceKeyboardInput.LiveDictation.identify("明日は公園に散歩に行きます。"), .japanese)
+        XCTAssertEqual(VoiceKeyboardInput.LiveDictation.identify("123"), .automatic)
     }
 
     func testProgressiveCorrectionRetainsTailAndRejectsRevisedPrefix() async throws {
-        let live = LiveDictation { $0 == "hello world" ? "Hello world." : $0 }
+        let live = VoiceKeyboardInput.LiveDictation { $0 == "hello world" ? "Hello world." : $0 }
         live.update("hello world")
         for _ in 0..<40 where !live.corrected { try await Task.sleep(for: .milliseconds(50)) }
         XCTAssertEqual(live.text, "Hello world.")
@@ -44,12 +44,12 @@ final class VoiceInputLaunchModelTests: XCTestCase {
     }
 
     func testProofreadingProtectsDigitsCommandsAndFallback() async {
-        XCTAssertFalse(LiveDictation.accepts("Set it to 15", for: "Set it to 1.5"))
-        XCTAssertFalse(LiveDictation.accepts("Set it to 10", for: "Set it to -10"))
-        XCTAssertFalse(LiveDictation.accepts("Buy 40 apples", for: "Buy 10 apples"))
-        XCTAssertFalse(LiveDictation.accepts("delete word", for: "delete word."))
-        XCTAssertFalse(LiveDictation.accepts("A new unrelated sentence", for: "Hello world"))
-        let live = LiveDictation { _ in throw CancellationError() }
+        XCTAssertFalse(VoiceKeyboardInput.LiveDictation.accepts("Set it to 15", for: "Set it to 1.5"))
+        XCTAssertFalse(VoiceKeyboardInput.LiveDictation.accepts("Set it to 10", for: "Set it to -10"))
+        XCTAssertFalse(VoiceKeyboardInput.LiveDictation.accepts("Buy 40 apples", for: "Buy 10 apples"))
+        XCTAssertFalse(VoiceKeyboardInput.LiveDictation.accepts("delete word", for: "delete word."))
+        XCTAssertFalse(VoiceKeyboardInput.LiveDictation.accepts("A new unrelated sentence", for: "Hello world"))
+        let live = VoiceKeyboardInput.LiveDictation { _ in throw CancellationError() }
         let result = await live.finish("Please bring the apples")
         XCTAssertEqual(result, "Please bring the apples")
     }

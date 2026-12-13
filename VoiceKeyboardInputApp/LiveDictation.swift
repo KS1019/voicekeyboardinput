@@ -41,13 +41,27 @@ final class LiveDictation {
     @ObservationIgnored private var polished = ""
     @ObservationIgnored private var provisional: String?
     typealias Correct = @Sendable (String) async throws -> String
-    private let correct: Correct
+    private let correct: Correct?
 
-    init(preferences: UserDefaults? = nil, correct: @escaping Correct = LiveDictation.proofread) {
+    init(preferences: UserDefaults? = nil, correct: Correct? = nil) {
         self.preferences = preferences
         language = Language(rawValue: preferences?.string(forKey: "speechLanguage") ?? "") ?? .automatic
         correctionEnabled = preferences?.object(forKey: "speechCorrection") as? Bool ?? true
         self.correct = correct
+    }
+
+    static func appPreferences(suite: String) -> UserDefaults {
+        guard let shared = UserDefaults(suiteName: suite) else { return .standard }
+        for key in ["speechLanguage", "speechCorrection"] where shared.object(forKey: key) == nil {
+            if let previous = UserDefaults.standard.object(forKey: key) {
+                shared.set(previous, forKey: key)
+            }
+        }
+        return shared
+    }
+
+    var canProofread: Bool {
+        correctionEnabled && (correct != nil || SystemLanguageModel.default.isAvailable)
     }
 
     nonisolated static func proofread(_ input: String) async throws -> String {
@@ -90,7 +104,7 @@ final class LiveDictation {
         unavailable = false
     }
 
-    func update(_ input: String) {
+    func update(_ input: String, immediate: Bool = false) {
         guard input != raw else { return }
         raw = input
         provisional = nil
@@ -103,16 +117,16 @@ final class LiveDictation {
         }
         render()
         guard correctionEnabled, task == nil else { return }
-        schedule()
+        schedule(immediate: immediate)
     }
 
-    private func schedule() {
+    private func schedule(immediate: Bool = false) {
         let tail = raw.dropFirst(processed.count)
         guard tail.count >= 4, correctionEnabled else { return }
         let id = UUID()
         revision = id
         task = Task { [weak self, correct] in
-            try? await Task.sleep(for: .milliseconds(450))
+            if !immediate { try? await Task.sleep(for: .milliseconds(450)) }
             guard let self, self.revision == id else { return }
             let suffix = self.raw.dropFirst(self.processed.count)
             let window = suffix.prefix(320)
@@ -130,7 +144,7 @@ final class LiveDictation {
             if trimmed.count >= 4, Self.isLiteral(source), let range = piece.range(of: trimmed) {
                 self.correcting = true
                 do {
-                    let proposal = try await correct(trimmed).trimmingCharacters(in: .whitespacesAndNewlines)
+                    let proposal = try await (correct ?? Self.proofread)(trimmed).trimmingCharacters(in: .whitespacesAndNewlines)
                     guard self.revision == id else { return }
                     self.unavailable = false
                     if Self.accepts(proposal, for: trimmed) {
@@ -189,9 +203,10 @@ final class LiveDictation {
             edited.difference(from: original).count <= original.count / 6
     }
 
-    func finish(_ final: String) async -> String {
-        update(final)
-        for _ in 0..<20 where task != nil && !Task.isCancelled {
+    func finish(_ final: String, timeout: Duration = .seconds(1)) async -> String {
+        update(final, immediate: true)
+        let deadline = ContinuousClock.now + timeout
+        while task != nil, !Task.isCancelled, ContinuousClock.now < deadline {
             try? await Task.sleep(for: .milliseconds(50))
         }
         let result = text

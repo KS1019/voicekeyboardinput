@@ -8,7 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		027668303411AC9D09BA8A34 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F414C4F96A29B145506E8D42 /* PrivacyInfo.xcprivacy */; };
-		0A81C1523E325DA035FA4B5C /* VoiceKeyboardModels in Frameworks */ = {isa = PBXBuildFile; productRef = 9AD2555DE61EC01BF5E7E48D /* VoiceKeyboardModels */; };
+		0A81C1523E325DA035FA4B5C /* VoiceKeyboardCommandPipeline in Frameworks */ = {isa = PBXBuildFile; productRef = 06CBC7539BD461CE219E249B /* VoiceKeyboardCommandPipeline */; };
 		0CC977A46331A4524876665A /* VoiceKeyboardInputPreviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 654F1526357CFEBE4C2E1AEB /* VoiceKeyboardInputPreviewTests.swift */; };
 		0D19611E80437167C5702671 /* VoiceCompositionExperimentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82F9893ED4A485DB292520A8 /* VoiceCompositionExperimentTests.swift */; };
 		1347F427FE3ADC89995EE0CA /* KeyboardSpeechCaptureCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 511A94BF8DEED82E5D264C13 /* KeyboardSpeechCaptureCoordinator.swift */; };
@@ -22,38 +22,41 @@
 		293F65B032DCF0891626B63E /* KeyboardSpeechCaptureCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 511A94BF8DEED82E5D264C13 /* KeyboardSpeechCaptureCoordinator.swift */; };
 		2FE2A3FC8491AE79E57B263E /* PresentationTone+UIKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B49D619643FD98CF014DB0F /* PresentationTone+UIKit.swift */; };
 		3511727E00E4AFFB4946DCC1 /* WebKitDictationCaptureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFDD017C1EA37DA6EC27CE0C /* WebKitDictationCaptureTests.swift */; };
+		3B0F47B03CDAE879E96E6B25 /* VoiceKeyboardPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = 867B29CEA76EDCE20EBB06D5 /* VoiceKeyboardPresentation */; };
 		3D86FC72E1103F2579AC5CEB /* WebKitDictationCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E0961FBB9921EEC620ADCE0 /* WebKitDictationCapture.swift */; };
 		3FE664CDCC055A96C2A47C99 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 711AA4AFBC4B2CDBD62F17DA /* KeyboardViewController.swift */; };
-		40056EFEEDF41F6F8AD36591 /* VoiceKeyboardCore in Frameworks */ = {isa = PBXBuildFile; productRef = 319640D1281DE53EEE8F7B0E /* VoiceKeyboardCore */; };
+		40056EFEEDF41F6F8AD36591 /* VoiceKeyboardModels in Frameworks */ = {isa = PBXBuildFile; productRef = 560550F61295842D6AFDC23E /* VoiceKeyboardModels */; };
 		4449B055026C6E74E16F12D6 /* KeyboardRootViewPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20DF6CEB98D29105405D8AD2 /* KeyboardRootViewPreview.swift */; };
 		49B8F15398B8F4DEB6F48E0B /* VoiceKeyboardCommandPipeline in Frameworks */ = {isa = PBXBuildFile; productRef = CB00A63C89651DE419CC4B91 /* VoiceKeyboardCommandPipeline */; };
 		4A004FDF680754D2225D2B11 /* VoiceInputLaunchModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B072E74E43466D1C21635BE3 /* VoiceInputLaunchModelTests.swift */; };
 		4A3CA6CEC598E362A5D33656 /* VoiceKeyboardPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97D33502A6180D2AE9FF5DD2 /* VoiceKeyboardPalette.swift */; };
-		4AAAB0B9F861276E7C28928C /* VoiceKeyboardInterfaces in Frameworks */ = {isa = PBXBuildFile; productRef = 92AD55E9B95DF56F69039605 /* VoiceKeyboardInterfaces */; };
-		5108DA7C3D747CABDCCC72EA /* VoiceKeyboardPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = DFBBC05683279F769A566CC2 /* VoiceKeyboardPresentation */; };
+		4AAAB0B9F861276E7C28928C /* VoiceKeyboardSharedStorage in Frameworks */ = {isa = PBXBuildFile; productRef = EEA575842BD3C1E6F615A7BB /* VoiceKeyboardSharedStorage */; };
+		5108DA7C3D747CABDCCC72EA /* VoiceKeyboardCore in Frameworks */ = {isa = PBXBuildFile; productRef = 319640D1281DE53EEE8F7B0E /* VoiceKeyboardCore */; };
 		532C570BC0820C10A82B463A /* OnboardingPermissionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED317320ECA4BD0D64211DA1 /* OnboardingPermissionModel.swift */; };
 		576BE346660223EC78E9E34A /* VoiceActivityMeterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80949C0741E3878B55AF0C5B /* VoiceActivityMeterView.swift */; };
 		65E325261794A0940527C7C4 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1EB4E021CA9301314BBC924 /* ContentView.swift */; };
-		723A12F549B33D3567FBFA06 /* VoiceKeyboardSharedStorage in Frameworks */ = {isa = PBXBuildFile; productRef = EEA575842BD3C1E6F615A7BB /* VoiceKeyboardSharedStorage */; };
+		723A12F549B33D3567FBFA06 /* VoiceKeyboardModels in Frameworks */ = {isa = PBXBuildFile; productRef = 9AD2555DE61EC01BF5E7E48D /* VoiceKeyboardModels */; };
 		7359B653BA35B9F71CD8205D /* VoiceKeyboardExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 28C6C977F3D9454AEFE01DB2 /* VoiceKeyboardExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		75CA0B03FAE7036D5E55622E /* VoiceActivityMeterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80949C0741E3878B55AF0C5B /* VoiceActivityMeterView.swift */; };
-		790E56607CA15893506BA5AF /* VoiceKeyboardModels in Frameworks */ = {isa = PBXBuildFile; productRef = 560550F61295842D6AFDC23E /* VoiceKeyboardModels */; };
+		790E56607CA15893506BA5AF /* VoiceKeyboardCommandPipeline in Frameworks */ = {isa = PBXBuildFile; productRef = D52808305C23C697A1AD3D92 /* VoiceKeyboardCommandPipeline */; };
 		7A7ADA5CDE82737C23819424 /* VoiceKeyboardInputUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB0C45B415B57E9B1974FCED /* VoiceKeyboardInputUITests.swift */; };
 		803A6728246040701F5F9834 /* VoiceKeyboardInputApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E668C0FD03896C6082C211D8 /* VoiceKeyboardInputApp.swift */; };
 		820ABF865D224BFC096EEC49 /* VoiceKeyboardPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97D33502A6180D2AE9FF5DD2 /* VoiceKeyboardPalette.swift */; };
 		901739A056D8ACAD684AB580 /* PresentationTone+UIKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B49D619643FD98CF014DB0F /* PresentationTone+UIKit.swift */; };
+		91A0A0781330BE37A03EB917 /* VoiceKeyboardPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = DFBBC05683279F769A566CC2 /* VoiceKeyboardPresentation */; };
 		944DA559A49F0088A301662F /* VoiceInputLaunchModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 284539418006C6BC0E82E233 /* VoiceInputLaunchModel.swift */; };
 		9A572158FF76BC8C5803C1AB /* DictationCapture.html in Resources */ = {isa = PBXBuildFile; fileRef = BFDD48D8B1600461D50BBBFB /* DictationCapture.html */; };
 		9AC4A79D18DDD2DCB54A2301 /* KeyboardRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94E779FA375DB950BC1C2DF8 /* KeyboardRootView.swift */; };
 		9B38F638666465809C75BDCB /* WebKitDictationCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E0961FBB9921EEC620ADCE0 /* WebKitDictationCapture.swift */; };
 		A039A0C482A5929177E0F8D3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F414C4F96A29B145506E8D42 /* PrivacyInfo.xcprivacy */; };
-		A2CCADB036D5CCC97153A380 /* VoiceKeyboardCore in Frameworks */ = {isa = PBXBuildFile; productRef = 1F3687FF1C3F8BDC0A6113F8 /* VoiceKeyboardCore */; };
+		A2CCADB036D5CCC97153A380 /* VoiceKeyboardInterfaces in Frameworks */ = {isa = PBXBuildFile; productRef = 92AD55E9B95DF56F69039605 /* VoiceKeyboardInterfaces */; };
 		A405C56ABB395071E5115E66 /* AppAudioInputProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97F9251E6840A81273F7991A /* AppAudioInputProbe.swift */; };
 		A5748B300F4160009EA52794 /* KeyboardFileSpeechRecognition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17D48775A48661B33BF8DE20 /* KeyboardFileSpeechRecognition.swift */; };
 		A6D8352D0ACAC087E6D263C1 /* AudioSessionRouting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13B1E8AEE5DB2E2137419C47 /* AudioSessionRouting.swift */; };
 		AFDB19B84215FFBF72CD0F65 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD6981CA7E7609A099378F30 /* OnboardingView.swift */; };
 		B123CBA6C2809C1271956662 /* KeyboardSpeechCaptureCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F7CE752848E5525855DFC84 /* KeyboardSpeechCaptureCoordinatorTests.swift */; };
 		B509603735CECD961B5BFD77 /* VoiceKeyboardSharedStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 6343E379C0582196C6AEBCD5 /* VoiceKeyboardSharedStorage */; };
+		B5AD43CA343A330333E993A6 /* LiveDictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 028725E0B5AECD8DC6C2118C /* LiveDictation.swift */; };
 		B9C5D7C74627FCAAB5F87403 /* VoiceKeyboardPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97D33502A6180D2AE9FF5DD2 /* VoiceKeyboardPalette.swift */; };
 		BDFA298A77FF05845AC3B359 /* VoiceActivityMeterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80949C0741E3878B55AF0C5B /* VoiceActivityMeterView.swift */; };
 		C0357F88EB64BC379E711B89 /* KeyboardFileSpeechRecognition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17D48775A48661B33BF8DE20 /* KeyboardFileSpeechRecognition.swift */; };
@@ -62,9 +65,10 @@
 		C6BE9927A27A797612CC638B /* VoiceCompositionExperiment.swift in Sources */ = {isa = PBXBuildFile; fileRef = C35C71349FF235DFE88D5C06 /* VoiceCompositionExperiment.swift */; };
 		C99A9B53D76BFF3AAD252C2E /* VoiceKeyboardInterfaces in Frameworks */ = {isa = PBXBuildFile; productRef = 7DB9C02A1F53C172FF702C19 /* VoiceKeyboardInterfaces */; };
 		D3ABE0B1B9C43C27BAB29563 /* OnboardingIllustration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F1FC0A0FC397B98AAECC587 /* OnboardingIllustration.swift */; };
-		DB9ED879F0EB884B1378D44E /* VoiceKeyboardPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = 867B29CEA76EDCE20EBB06D5 /* VoiceKeyboardPresentation */; };
+		DB9ED879F0EB884B1378D44E /* VoiceKeyboardCore in Frameworks */ = {isa = PBXBuildFile; productRef = 1F3687FF1C3F8BDC0A6113F8 /* VoiceKeyboardCore */; };
 		DE794ACC99056364B67FB2F1 /* PresentationTone+UIKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B49D619643FD98CF014DB0F /* PresentationTone+UIKit.swift */; };
 		E8470A6DD4BF648039EBBA0C /* KeyboardRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94E779FA375DB950BC1C2DF8 /* KeyboardRootView.swift */; };
+		E9432B6E8C60FB88A2A3754F /* LiveDictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 028725E0B5AECD8DC6C2118C /* LiveDictation.swift */; };
 		F0C5189DFAC5632D48DFCD5B /* OnboardingPermissionModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23DB329619431E1E0E787834 /* OnboardingPermissionModelTests.swift */; };
 		F0FC88AE7DDCB9F936E296E8 /* VoiceKeyboardAudioExceptionGuard.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C852B15A8EEC9ECC7177DF6 /* VoiceKeyboardAudioExceptionGuard.m */; };
 		F43C3CF9B40C01C4F9119203 /* ContainingAppOpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70A28AE15EE06A072B2DCA34 /* ContainingAppOpener.swift */; };
@@ -169,11 +173,12 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0A81C1523E325DA035FA4B5C /* VoiceKeyboardModels in Frameworks */,
-				723A12F549B33D3567FBFA06 /* VoiceKeyboardSharedStorage in Frameworks */,
-				4AAAB0B9F861276E7C28928C /* VoiceKeyboardInterfaces in Frameworks */,
-				A2CCADB036D5CCC97153A380 /* VoiceKeyboardCore in Frameworks */,
-				DB9ED879F0EB884B1378D44E /* VoiceKeyboardPresentation in Frameworks */,
+				0A81C1523E325DA035FA4B5C /* VoiceKeyboardCommandPipeline in Frameworks */,
+				723A12F549B33D3567FBFA06 /* VoiceKeyboardModels in Frameworks */,
+				4AAAB0B9F861276E7C28928C /* VoiceKeyboardSharedStorage in Frameworks */,
+				A2CCADB036D5CCC97153A380 /* VoiceKeyboardInterfaces in Frameworks */,
+				DB9ED879F0EB884B1378D44E /* VoiceKeyboardCore in Frameworks */,
+				3B0F47B03CDAE879E96E6B25 /* VoiceKeyboardPresentation in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -181,9 +186,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				790E56607CA15893506BA5AF /* VoiceKeyboardModels in Frameworks */,
-				40056EFEEDF41F6F8AD36591 /* VoiceKeyboardCore in Frameworks */,
-				5108DA7C3D747CABDCCC72EA /* VoiceKeyboardPresentation in Frameworks */,
+				790E56607CA15893506BA5AF /* VoiceKeyboardCommandPipeline in Frameworks */,
+				40056EFEEDF41F6F8AD36591 /* VoiceKeyboardModels in Frameworks */,
+				5108DA7C3D747CABDCCC72EA /* VoiceKeyboardCore in Frameworks */,
+				91A0A0781330BE37A03EB917 /* VoiceKeyboardPresentation in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -350,6 +356,7 @@
 			);
 			name = VoiceKeyboardUIKitTests;
 			packageProductDependencies = (
+				D52808305C23C697A1AD3D92 /* VoiceKeyboardCommandPipeline */,
 				560550F61295842D6AFDC23E /* VoiceKeyboardModels */,
 				319640D1281DE53EEE8F7B0E /* VoiceKeyboardCore */,
 				DFBBC05683279F769A566CC2 /* VoiceKeyboardPresentation */,
@@ -372,6 +379,7 @@
 			);
 			name = VoiceKeyboardExtension;
 			packageProductDependencies = (
+				06CBC7539BD461CE219E249B /* VoiceKeyboardCommandPipeline */,
 				9AD2555DE61EC01BF5E7E48D /* VoiceKeyboardModels */,
 				EEA575842BD3C1E6F615A7BB /* VoiceKeyboardSharedStorage */,
 				92AD55E9B95DF56F69039605 /* VoiceKeyboardInterfaces */,
@@ -542,6 +550,7 @@
 				E8470A6DD4BF648039EBBA0C /* KeyboardRootView.swift in Sources */,
 				293F65B032DCF0891626B63E /* KeyboardSpeechCaptureCoordinator.swift in Sources */,
 				3FE664CDCC055A96C2A47C99 /* KeyboardViewController.swift in Sources */,
+				B5AD43CA343A330333E993A6 /* LiveDictation.swift in Sources */,
 				901739A056D8ACAD684AB580 /* PresentationTone+UIKit.swift in Sources */,
 				75CA0B03FAE7036D5E55622E /* VoiceActivityMeterView.swift in Sources */,
 				B9C5D7C74627FCAAB5F87403 /* VoiceKeyboardPalette.swift in Sources */,
@@ -592,6 +601,7 @@
 				1347F427FE3ADC89995EE0CA /* KeyboardSpeechCaptureCoordinator.swift in Sources */,
 				B123CBA6C2809C1271956662 /* KeyboardSpeechCaptureCoordinatorTests.swift in Sources */,
 				1AF5EC95B841D8AAD2C60E39 /* KeyboardViewController.swift in Sources */,
+				E9432B6E8C60FB88A2A3754F /* LiveDictation.swift in Sources */,
 				F0C5189DFAC5632D48DFCD5B /* OnboardingPermissionModelTests.swift in Sources */,
 				DE794ACC99056364B67FB2F1 /* PresentationTone+UIKit.swift in Sources */,
 				576BE346660223EC78E9E34A /* VoiceActivityMeterView.swift in Sources */,
@@ -1006,6 +1016,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		06CBC7539BD461CE219E249B /* VoiceKeyboardCommandPipeline */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VoiceKeyboardCommandPipeline;
+		};
 		1F3687FF1C3F8BDC0A6113F8 /* VoiceKeyboardCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = VoiceKeyboardCore;
@@ -1048,6 +1062,10 @@
 			productName = VoiceKeyboardModels;
 		};
 		CB00A63C89651DE419CC4B91 /* VoiceKeyboardCommandPipeline */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VoiceKeyboardCommandPipeline;
+		};
+		D52808305C23C697A1AD3D92 /* VoiceKeyboardCommandPipeline */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = VoiceKeyboardCommandPipeline;
 		};

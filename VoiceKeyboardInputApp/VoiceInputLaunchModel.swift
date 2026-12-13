@@ -74,7 +74,7 @@ final class VoiceInputLaunchModel {
 
     var status = VoiceInputLaunchStatus.idle
 
-    let live = LiveDictation(preferences: .standard)
+    let live = LiveDictation(preferences: LiveDictation.appPreferences(suite: SharedDictationTranscriptStore.appGroupIdentifier))
 
     init(sessionController: (any DictationSessionControlling)? = nil) {
         self.sessionController = sessionController ?? AppBackgroundDictationSessionController(

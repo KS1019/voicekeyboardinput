@@ -9,6 +9,7 @@ final class KeyboardSpeechCaptureCoordinator {
     enum Event: Sendable {
         case presentation(SpeechCapturePresentationSnapshot)
         case failure(SpeechCapturePresentationSnapshot)
+        case partial(String)
         case transcript(String)
         case stopping
         case recognitionGap
@@ -21,6 +22,8 @@ final class KeyboardSpeechCaptureCoordinator {
     private var continuation: AsyncStream<Event>.Continuation?
     private var sessionID: UUID?
     private var pendingSegments: [DictationPCM] = []
+    private var adaptsLanguage = false
+    private var recognitionLocale = VoiceKeyboardLocale(identifier: Locale.current.identifier)
     private var isRecognizing = false
     private var captureFinished = false
 
@@ -58,6 +61,7 @@ final class KeyboardSpeechCaptureCoordinator {
 
     func recognitionEvents(
         locale: VoiceKeyboardLocale,
+        adaptsLanguage: Bool = false,
         hasFullAccess: @escaping () -> Bool
     ) -> AsyncStream<Event> {
         let (events, continuation) = AsyncStream<Event>.makeStream()
@@ -68,6 +72,12 @@ final class KeyboardSpeechCaptureCoordinator {
 
         let id = UUID()
         sessionID = id
+        self.adaptsLanguage = adaptsLanguage
+        recognitionLocale = locale
+        speech.onPartial = { [weak self] text in
+            guard self?.sessionID == id else { return }
+            continuation.yield(.partial(text))
+        }
         self.continuation = continuation
         continuation.yield(.presentation(Self.starting))
         capture.start(permitsMicrophone: { [weak self] in
@@ -80,10 +90,10 @@ final class KeyboardSpeechCaptureCoordinator {
             case .stopping:
                 continuation.yield(.stopping)
             case .segment(let pcm):
-                self.enqueue(pcm, locale: locale, id: id)
+                self.enqueue(pcm, id: id)
             case .finished(let pcm):
                 self.captureFinished = true
-                self.enqueue(pcm, locale: locale, id: id)
+                self.enqueue(pcm, id: id)
             case .startupFailed:
                 self.end(.startupFailed)
             case .failed:
@@ -93,7 +103,7 @@ final class KeyboardSpeechCaptureCoordinator {
         return events
     }
 
-    private func enqueue(_ pcm: DictationPCM, locale: VoiceKeyboardLocale, id: UUID) {
+    private func enqueue(_ pcm: DictationPCM, id: UUID) {
         if pcm.sampleCount > 0 {
             // Bound backlog when recognition is slower than ongoing capture;
             // never silently drop a segment.
@@ -107,10 +117,10 @@ final class KeyboardSpeechCaptureCoordinator {
             }
             pendingSegments.append(pcm)
         }
-        recognizeNext(locale: locale, id: id)
+        recognizeNext(id: id)
     }
 
-    private func recognizeNext(locale: VoiceKeyboardLocale, id: UUID) {
+    private func recognizeNext(id: UUID) {
         guard sessionID == id, !isRecognizing else { return }
         guard !pendingSegments.isEmpty else {
             if captureFinished { end(.finished) }
@@ -118,16 +128,24 @@ final class KeyboardSpeechCaptureCoordinator {
         }
         isRecognizing = true
         let pcm = pendingSegments.removeFirst()
-        speech.start(pcm, locale: locale) { [weak self] result in
+        speech.start(pcm, locale: recognitionLocale) { [weak self] result in
             guard let self, self.sessionID == id else { return }
             self.isRecognizing = false
             switch result {
             case .success(let transcript):
+                if self.adaptsLanguage {
+                    let language = LiveDictation.identify(transcript)
+                    if language != .automatic,
+                       language.locale.language.languageCode != Locale(identifier: self.recognitionLocale.identifier).language.languageCode,
+                       self.speech.supports(language.locale) {
+                        self.recognitionLocale = VoiceKeyboardLocale(identifier: language.locale.identifier)
+                    }
+                }
                 self.continuation?.yield(.transcript(transcript))
-                self.recognizeNext(locale: locale, id: id)
+                self.recognizeNext(id: id)
             case .failure(.recognitionFailed):
                 self.continuation?.yield(.recognitionGap)
-                self.recognizeNext(locale: locale, id: id)
+                self.recognizeNext(id: id)
             case .failure(let error):
                 self.end(Self.errorEvent(error))
             }
@@ -144,6 +162,7 @@ final class KeyboardSpeechCaptureCoordinator {
 
     private func end(_ event: Event? = nil) {
         capture.cancel()
+        speech.onPartial = nil
         speech.cancel()
         if let event {
             continuation?.yield(event)

@@ -806,7 +806,9 @@ public class KeyboardViewController: UIInputViewController {
         }
     }
 
-    func startDirectKeyboardRecognition() {
+    func startDirectKeyboardRecognition(live: LiveDictation = LiveDictation(
+        preferences: UserDefaults(suiteName: SharedDictationTranscriptStore.appGroupIdentifier)
+    )) {
         // A late shared-session probe must not replace direct capture's status or result.
         sharedDeliveryRecoveryGeneration &+= 1
         sharedDeliveryRecoveryRetryGeneration &+= 1
@@ -821,7 +823,7 @@ public class KeyboardViewController: UIInputViewController {
         sharedDictationPollingTask = nil
         speechCaptureCoordinator.preload(in: view)
 
-        let locale = VoiceKeyboardLocale(identifier: Locale.current.identifier)
+        let locale = VoiceKeyboardLocale(identifier: live.language.locale.identifier)
         let context = textDocumentProxy.documentContextBeforeInput
         let epoch = lifecycleEpoch
         recognitionGeneration &+= 1
@@ -835,16 +837,20 @@ public class KeyboardViewController: UIInputViewController {
         recognitionExpectedDocumentMutationGeneration = documentMutationGeneration
         let events = speechCaptureCoordinator.recognitionEvents(
             locale: locale,
+            adaptsLanguage: live.language == .automatic,
             hasFullAccess: { [weak self] in self?.hasFullAccess == true }
         )
 
         recognitionTask = Task { [weak self] in
+            defer { live.reset() }
             var transcript = ""
             var committedPrefix = ""
             var lastSnapshot: SpeechCapturePresentationSnapshot?
             var isDraining = false
             var hadRecognitionGap = false
             var usesPlainText = false
+            var hasProofreadPrefix = false
+            var detectedLanguage = LiveDictation.Language.automatic
             let pipeline = VoiceInputPipeline(locale: locale)
             for await event in events {
                 guard let self, self.isCurrentInteraction(epoch),
@@ -859,7 +865,7 @@ public class KeyboardViewController: UIInputViewController {
                         context: self.textDocumentProxy.documentContextBeforeInput.map { String($0.suffix(4096)) },
                         locale: locale,
                         omittingLiteralPrefix: committedPrefix,
-                        interpretCommands: interpretCommands && !hadRecognitionGap && !usesPlainText
+                        interpretCommands: interpretCommands && !hadRecognitionGap && !usesPlainText && !hasProofreadPrefix
                     )
                     guard snapshot.microphoneTone != .critical else {
                         self.cancelDirectRecognition()
@@ -875,12 +881,23 @@ public class KeyboardViewController: UIInputViewController {
                     return true
                 }
 
+                @MainActor func preview(_ text: String, status: String) {
+                    self.keyboardRootView.render(speechCapture: SpeechCapturePresentationSnapshot(
+                        transcriptText: String(text.suffix(200)), statusText: status,
+                        microphoneTitle: isDraining ? "Processing" : "Stop", microphoneTone: .warning,
+                        activeMicrophoneBars: .ready, voiceActivityState: isDraining ? .processing : .listening
+                    ), announce: false)
+                }
+
                 @MainActor func renderProgress() {
+                    let listening = detectedLanguage == .automatic
+                        ? "Continue speaking or tap Stop."
+                        : detectedLanguage.rawValue + " · Continue speaking or tap Stop."
                     self.keyboardRootView.render(speechCapture: SpeechCapturePresentationSnapshot(
                         transcriptText: lastSnapshot?.transcriptText ?? "",
                         statusText: isDraining ? "Transcribing remaining audio…" :
                             (usesPlainText ? "Long dictation continues as plain text. Tap Stop to finish." :
-                                (transcript != committedPrefix ? "Command wording held until Stop." : "Continue speaking or tap Stop.")),
+                                (transcript != committedPrefix ? "Command wording held until Stop." : listening)),
                         microphoneTitle: isDraining ? "Processing" : "Stop", microphoneTone: .warning,
                         activeMicrophoneBars: .ready,
                         voiceActivityState: isDraining ? .processing : .listening
@@ -904,9 +921,28 @@ public class KeyboardViewController: UIInputViewController {
                 case .stopping:
                     isDraining = true
                     renderProgress()
-                case .transcript(let segment):
-                    guard !segment.isEmpty else { continue }
-                    let joinsJapanese = Locale(identifier: locale.identifier).language.languageCode?.identifier == "ja"
+                case .partial(let text):
+                    let language = LiveDictation.identify(text)
+                    preview(text, status: language == .automatic ? "Transcribing…" : "Transcribing · " + language.rawValue)
+                case .transcript(let original):
+                    guard !original.isEmpty else { continue }
+                    let language = LiveDictation.identify(original)
+                    if language != .automatic { detectedLanguage = language }
+                    var segment = original
+                    if live.canProofread, !pipeline.mayContainStreamingCommand(original),
+                       transcript == committedPrefix, !hadRecognitionGap, !usesPlainText {
+                        preview(original, status: language == .automatic ? "Proofreading…" : "Proofreading · " + language.rawValue)
+                        let proposal = await live.finish(original, timeout: .milliseconds(2500))
+                        guard !Task.isCancelled, self.isCurrentInteraction(epoch),
+                              self.recognitionGeneration == currentRecognitionGeneration,
+                              self.isRecognitionActive else { return }
+                        if !pipeline.mayContainStreamingCommand(transcript + " " + proposal) {
+                            // A revised prefix must never change how later command words are interpreted.
+                            hasProofreadPrefix = hasProofreadPrefix || proposal != original
+                            segment = proposal
+                        }
+                    }
+                    let joinsJapanese = (language == .japanese || live.language.locale.language.languageCode?.identifier == "ja")
                         && transcript.last?.isASCII == false && segment.first?.isASCII == false
                     let separator = transcript.isEmpty || joinsJapanese ? "" : " "
                     if !VoiceKeyboardTextLimits.isValid(transcript + separator + segment) {
@@ -922,7 +958,7 @@ public class KeyboardViewController: UIInputViewController {
                             .recognitionFailed(.recognitionFailed("Voice input is too long."))), announce: true)
                         return
                     }
-                    if usesPlainText || hadRecognitionGap || !pipeline.mayContainStreamingCommand(transcript) {
+                    if usesPlainText || hadRecognitionGap || hasProofreadPrefix || !pipeline.mayContainStreamingCommand(transcript) {
                         guard commitTranscript() else { return }
                     }
                     renderProgress()

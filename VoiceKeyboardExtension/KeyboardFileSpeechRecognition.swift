@@ -5,6 +5,8 @@ import VoiceKeyboardModels
 
 @MainActor
 protocol KeyboardSegmentRecognizing: AnyObject {
+    var onPartial: ((String) -> Void)? { get set }
+    func supports(_ locale: Locale) -> Bool
     func start(_ pcm: DictationPCM, locale: VoiceKeyboardLocale,
                completion: @escaping (Result<String, SpeechRecognitionError>) -> Void)
     func cancel()
@@ -13,6 +15,7 @@ protocol KeyboardSegmentRecognizing: AnyObject {
 /// Encodes a completed audio segment and owns its file until recognition terminates.
 @MainActor
 final class KeyboardFileSpeechRecognition: KeyboardSegmentRecognizing {
+    var onPartial: ((String) -> Void)?
     private var id: UUID?
     private var encoding: Task<URL, any Error>?
     private var deadline: Task<Void, Never>?
@@ -23,6 +26,11 @@ final class KeyboardFileSpeechRecognition: KeyboardSegmentRecognizing {
 
     isolated deinit {
         cancel()
+    }
+
+    func supports(_ locale: Locale) -> Bool {
+        guard let recognizer = SFSpeechRecognizer(locale: locale) else { return false }
+        return recognizer.isAvailable && recognizer.supportsOnDeviceRecognition
     }
 
     static var isAuthorized: Bool {
@@ -102,17 +110,21 @@ final class KeyboardFileSpeechRecognition: KeyboardSegmentRecognizing {
 
         let request = SFSpeechURLRecognitionRequest(url: url)
         request.taskHint = .dictation
-        request.shouldReportPartialResults = false
+        request.shouldReportPartialResults = true
         request.requiresOnDeviceRecognition = true
         recognition = recognizer.recognitionTask(with: request) { @Sendable [weak self] result, error in
-            let finalTranscript = result?.isFinal == true ? result?.bestTranscription.formattedString : nil
+            let text = result?.bestTranscription.formattedString
+            let finalTranscript = result?.isFinal == true ? text : nil
             let failed = error != nil
             Task { @MainActor [weak self] in
+                guard self?.id == id else { return }
                 if let finalTranscript,
                    !finalTranscript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     self?.finish(.success(finalTranscript), id: id)
                 } else if failed || finalTranscript != nil {
                     self?.finish(.failure(.recognitionFailed("No final speech result.")), id: id)
+                } else if let text, !text.isEmpty {
+                    self?.onPartial?(text)
                 }
             }
         }

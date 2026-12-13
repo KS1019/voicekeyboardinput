@@ -4,6 +4,66 @@ import VoiceKeyboardModels
 
 @MainActor
 final class KeyboardSpeechCaptureCoordinatorTests: XCTestCase {
+    private func literalDictation() -> LiveDictation {
+        let live = LiveDictation()
+        live.language = .english
+        live.correctionEnabled = false
+        return live
+    }
+
+    func testLateProofreadingCannotEditNextSegment() async throws {
+        let live = LiveDictation { input in
+            if input == "first draft" {
+                try? await Task.sleep(for: .seconds(2))
+                return "First draft."
+            }
+            return "Next phrase."
+        }
+        let first = await live.finish("first draft", timeout: .milliseconds(100))
+        XCTAssertEqual(first, "first draft")
+        let next = await live.finish("next phrase")
+        XCTAssertEqual(next, "Next phrase.")
+    }
+
+    func testAutoLanguageAdaptsNextQueuedSegment() {
+        let capture = SegmentCapture()
+        let speech = SegmentRecognizer()
+        let coordinator = KeyboardSpeechCaptureCoordinator(capture: capture, speech: speech)
+        _ = coordinator.recognitionEvents(locale: .init(identifier: "en-US"), adaptsLanguage: true, hasFullAccess: { true })
+        defer { coordinator.cancelRecognition() }
+        capture.send(.segment(Self.pcm))
+        capture.send(.segment(Self.pcm))
+        speech.complete("明日は公園に散歩に行きます。")
+        XCTAssertEqual(speech.locales.map { Locale(identifier: $0).language.languageCode?.identifier }, ["en", "ja"])
+    }
+
+    func testPartialPreviewAndCorrectedInsertionBeforeStop() async throws {
+        let capture = SegmentCapture()
+        let speech = SegmentRecognizer()
+        let coordinator = KeyboardSpeechCaptureCoordinator(capture: capture, speech: speech)
+        let controller = HostKeyboardController(speechCaptureCoordinator: coordinator)
+        controller.loadViewIfNeeded()
+        controller.viewWillAppear(false)
+        defer { controller.viewWillDisappear(false) }
+        let live = LiveDictation { text in text == "hello world" ? "Hello world." : text }
+        live.language = .english
+        controller.startDirectKeyboardRecognition(live: live)
+        capture.send(.segment(Self.pcm))
+        speech.onPartial?("hello wor")
+        for _ in 0..<30 {
+            if allLabels(in: controller.view).contains(where: { $0.text == "hello wor" }) { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertTrue(allLabels(in: controller.view).contains { $0.text == "hello wor" })
+        XCTAssertEqual(controller.proxy.text, "")
+        speech.complete("hello world")
+        try await waitForText("Hello world.", in: controller.proxy)
+        XCTAssertFalse(capture.stopped)
+        coordinator.finishRecognition()
+        await Task.yield()
+        XCTAssertEqual(controller.proxy.text, "Hello world.")
+    }
+
     func testLiveSegmentsStayOrderedAndStopDrainsTailExactlyOnce() async {
         let capture = SegmentCapture()
         let speech = SegmentRecognizer()
@@ -53,7 +113,7 @@ final class KeyboardSpeechCaptureCoordinatorTests: XCTestCase {
         let controller = HostKeyboardController(speechCaptureCoordinator: coordinator)
         controller.loadViewIfNeeded()
         controller.viewWillAppear(false)
-        controller.startDirectKeyboardRecognition()
+        controller.startDirectKeyboardRecognition(live: literalDictation())
         defer { controller.viewWillDisappear(false) }
         capture.send(.started)
         capture.send(.segment(Self.pcm))
@@ -77,7 +137,7 @@ final class KeyboardSpeechCaptureCoordinatorTests: XCTestCase {
         XCTAssertFalse(labels.contains(where: { $0.contains("Continue speaking") }))
 
         // A new recording must still stop on an actual host edit.
-        controller.startDirectKeyboardRecognition()
+        controller.startDirectKeyboardRecognition(live: literalDictation())
         capture.send(.segment(Self.pcm))
         let lateResult = speech.completion
         controller.proxy.text = "host edited"
@@ -95,7 +155,7 @@ final class KeyboardSpeechCaptureCoordinatorTests: XCTestCase {
         let controller = HostKeyboardController(speechCaptureCoordinator: coordinator)
         controller.loadViewIfNeeded()
         controller.viewWillAppear(false)
-        controller.startDirectKeyboardRecognition()
+        controller.startDirectKeyboardRecognition(live: literalDictation())
         defer { controller.viewWillDisappear(false) }
         let prefix = String(repeating: "a", count: VoiceKeyboardTextLimits.maximumCharacterCount - 8)
         var expected = ""
@@ -123,7 +183,7 @@ final class KeyboardSpeechCaptureCoordinatorTests: XCTestCase {
         controller.proxy.text = oversizedGrapheme
         controller.loadViewIfNeeded()
         controller.viewWillAppear(false)
-        controller.startDirectKeyboardRecognition()
+        controller.startDirectKeyboardRecognition(live: literalDictation())
         defer { controller.viewWillDisappear(false) }
         capture.send(.segment(Self.pcm))
         speech.complete("hello")
@@ -177,7 +237,7 @@ final class KeyboardSpeechCaptureCoordinatorTests: XCTestCase {
         let controller = HostKeyboardController(speechCaptureCoordinator: coordinator)
         controller.loadViewIfNeeded()
         controller.viewWillAppear(false)
-        controller.startDirectKeyboardRecognition()
+        controller.startDirectKeyboardRecognition(live: literalDictation())
         capture.send(.segment(Self.pcm))
         speech.complete("new line item")
         capture.send(.segment(Self.pcm))
@@ -194,7 +254,7 @@ final class KeyboardSpeechCaptureCoordinatorTests: XCTestCase {
         let controller = HostKeyboardController(speechCaptureCoordinator: coordinator)
         controller.loadViewIfNeeded()
         controller.viewWillAppear(false)
-        controller.startDirectKeyboardRecognition()
+        controller.startDirectKeyboardRecognition(live: literalDictation())
         capture.send(.segment(Self.pcm))
         speech.complete("do not")
         capture.send(.segment(Self.pcm))
@@ -219,7 +279,7 @@ final class KeyboardSpeechCaptureCoordinatorTests: XCTestCase {
             controller.proxy.text = initial
             controller.loadViewIfNeeded()
             controller.viewWillAppear(false)
-            controller.startDirectKeyboardRecognition()
+            controller.startDirectKeyboardRecognition(live: literalDictation())
             for segment in segments {
                 capture.send(.segment(Self.pcm))
                 speech.complete(segment)
@@ -238,7 +298,7 @@ final class KeyboardSpeechCaptureCoordinatorTests: XCTestCase {
         let controller = HostKeyboardController(speechCaptureCoordinator: coordinator)
         controller.loadViewIfNeeded()
         controller.viewWillAppear(false)
-        controller.startDirectKeyboardRecognition()
+        controller.startDirectKeyboardRecognition(live: literalDictation())
         capture.send(.segment(Self.pcm))
         speech.complete("alpha")
         try await waitForText("alpha", in: controller.proxy)
@@ -263,7 +323,7 @@ final class KeyboardSpeechCaptureCoordinatorTests: XCTestCase {
         controller.proxy.text = "keep this"
         controller.loadViewIfNeeded()
         controller.viewWillAppear(false)
-        controller.startDirectKeyboardRecognition()
+        controller.startDirectKeyboardRecognition(live: literalDictation())
         capture.send(.segment(Self.pcm))
         speech.complete("command delete")
         capture.send(.segment(Self.pcm))
@@ -351,10 +411,14 @@ private final class SegmentCapture: KeyboardAudioCapturing {
 
 @MainActor
 private final class SegmentRecognizer: KeyboardSegmentRecognizing {
+    var onPartial: ((String) -> Void)?
+    var locales: [String] = []
+    func supports(_ locale: Locale) -> Bool { true }
     var starts = 0
     var completion: ((Result<String, SpeechRecognitionError>) -> Void)?
     func start(_ pcm: DictationPCM, locale: VoiceKeyboardLocale,
                completion: @escaping (Result<String, SpeechRecognitionError>) -> Void) {
+        locales.append(locale.identifier)
         starts += 1
         self.completion = completion
     }

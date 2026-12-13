@@ -21,6 +21,7 @@ targets:
     type: app-extension
     platform: iOS
     sources:
+      - VoiceKeyboardInputApp/LiveDictation.swift
       # Extension compiles shared UIKit directly under APPLICATION_EXTENSION_API_ONLY.
       # SwiftUI previews stay app/preview-only and must not enter the extension binary.
       - path: VoiceKeyboardUIKit
@@ -34,6 +35,8 @@ targets:
       - path: PrivacyInfo.xcprivacy
         buildPhase: resources
     dependencies:
+      - package: VoiceKeyboardPackage
+        product: VoiceKeyboardCommandPipeline
       - package: VoiceKeyboardPackage
         product: VoiceKeyboardModels
       - package: VoiceKeyboardPackage
@@ -155,6 +158,7 @@ targets:
     type: bundle.unit-test
     platform: iOS
     sources:
+      - VoiceKeyboardInputApp/LiveDictation.swift
       - VoiceKeyboardUIKitTests
       - VoiceKeyboardExtension/WebKitDictationCapture.swift
       - VoiceKeyboardExtension/KeyboardSpeechCaptureCoordinator.swift
@@ -167,6 +171,8 @@ targets:
       - path: VoiceKeyboardExtension/DictationCapture.html
         buildPhase: resources
     dependencies:
+      - package: VoiceKeyboardPackage
+        product: VoiceKeyboardCommandPipeline
       - target: VoiceKeyboardInput
       - package: VoiceKeyboardPackage
         product: VoiceKeyboardModels
